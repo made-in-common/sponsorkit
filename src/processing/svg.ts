@@ -38,24 +38,24 @@ export async function generateBadge(
   }
 
   const { size } = preset.avatar
-  let avatar = sponsor.avatarBuffer!
-  if (size < 50) {
-    avatar = await resizeImage(avatar, 50, imageFormat)
+  let avatar = sponsor.avatarBuffer
+  if (avatar) {
+    if (size < 50) {
+      avatar = await resizeImage(avatar, 50, imageFormat)
+    }
+    else if (size < 80) {
+      avatar = await resizeImage(avatar, 80, imageFormat)
+    }
+    else if (imageFormat === 'png') {
+      avatar = await resizeImage(avatar, 120, imageFormat)
+    }
   }
-  else if (size < 80) {
-    avatar = await resizeImage(avatar, 80, imageFormat)
-  }
-  else if (imageFormat === 'png') {
-    avatar = await resizeImage(avatar, 120, imageFormat)
-  }
-
-  const avatarBase64 = avatar.toString('base64')
 
   return `<a ${url ? `href="${url}" ` : ''}class="${preset.classes || 'sponsorkit-link'}" target="_blank" id="${login}">
   ${preset.name
     ? `<text x="${x + size / 2}" y="${y + size + 18}" text-anchor="middle" class="${preset.name.classes || 'sponsorkit-name'}" fill="${preset.name.color || 'currentColor'}">${encodeHtmlEntities(name)}</text>
   `
-    : ''}${genSvgImage(x, y, size, radius, avatarBase64, imageFormat, cropId)}
+    : ''}${avatar ? genSvgImage(x, y, size, radius, avatar.toString('base64'), imageFormat, cropId) : ''}
 </a>`.trim()
 }
 

@@ -1,5 +1,6 @@
 import type { Provider, ProviderName, SponsorkitConfig } from '../types.ts'
 import { AfdianProvider } from './afdian.ts'
+import { BuyMeATokensProvider } from './buymeatokens.ts'
 import { GitHubProvider } from './github.ts'
 import { KofiProvider } from './kofi.ts'
 import { LiberapayProvider } from './liberapay.ts'
@@ -7,6 +8,7 @@ import { OpenCollectiveProvider } from './opencollective.ts'
 import { PatreonProvider } from './patreon.ts'
 import { PolarProvider } from './polar.ts'
 
+export * from './buymeatokens.ts'
 export * from './github.ts'
 export * from './kofi.ts'
 
@@ -18,6 +20,7 @@ export const ProvidersMap = {
   polar: PolarProvider,
   liberapay: LiberapayProvider,
   kofi: KofiProvider,
+  buymeatokens: BuyMeATokensProvider,
 }
 
 export function guessProviders(config: SponsorkitConfig) {
@@ -42,6 +45,9 @@ export function guessProviders(config: SponsorkitConfig) {
 
   if (config.kofi && (config.kofi.verificationToken || config.kofi.dataFile))
     items.push('kofi')
+
+  if (config.buymeatokens && config.buymeatokens.dataFile)
+    items.push('buymeatokens')
 
   // fallback
   if (!items.length)

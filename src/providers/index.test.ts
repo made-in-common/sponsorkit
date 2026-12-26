@@ -17,6 +17,7 @@ describe('guessProviders', () => {
     expect(guessProviders({ liberapay: { login: 'antfu' } })).toEqual(['liberapay'])
     expect(guessProviders({ kofi: { verificationToken: 't' } })).toEqual(['kofi'])
     expect(guessProviders({ kofi: { dataFile: './events.json' } })).toEqual(['kofi'])
+    expect(guessProviders({ buymeatokens: { dataFile: './payments.csv' } })).toEqual(['buymeatokens'])
   })
 
   it('ignores providers with incomplete config', () => {
@@ -24,6 +25,7 @@ describe('guessProviders', () => {
     expect(guessProviders({ afdian: { userId: 'u' } })).toEqual(['github'])
     // github needs a login
     expect(guessProviders({ github: {} })).toEqual(['github'])
+    expect(guessProviders({ buymeatokens: {} })).toEqual(['github'])
   })
 
   it('collects multiple providers in declaration order', () => {
@@ -31,7 +33,8 @@ describe('guessProviders', () => {
       github: { login: 'antfu' },
       polar: { token: 't' },
       kofi: { dataFile: './events.json' },
-    })).toEqual(['github', 'polar', 'kofi'])
+      buymeatokens: { dataFile: './payments.csv' },
+    })).toEqual(['github', 'polar', 'kofi', 'buymeatokens'])
   })
 })
 
@@ -63,6 +66,7 @@ describe('resolveProviders', () => {
       'polar',
       'liberapay',
       'kofi',
+      'buymeatokens',
     ])
   })
 })

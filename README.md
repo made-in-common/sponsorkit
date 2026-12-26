@@ -13,6 +13,7 @@ Supports:
 - [**Polar**](https://polar.sh/)
 - [**Liberapay**](https://liberapay.com/)
 - [**Ko-fi**](https://ko-fi.com/)
+- [**BuyMeATokens**](https://buymeatokens.com/) (local CSV)
 
 ## Usage
 
@@ -67,6 +68,10 @@ SPONSORKIT_LIBERAPAY_LOGIN=
 SPONSORKIT_KOFI_VERIFICATION_TOKEN=
 ; Optional event store path populated by `sponsorkit kofi-webhook`.
 SPONSORKIT_KOFI_DATA_FILE=./sponsorkit/kofi-events.json
+
+; BuyMeATokens provider.
+; Path to the creator's own payment history CSV, downloaded from Dashboard → Account.
+SPONSORKIT_BUYMEATOKENS_DATA_FILE=
 ```
 
 > Only one provider is required to be configured.
@@ -113,6 +118,9 @@ export default defineConfig({
     // ...
   },
   kofi: {
+    // ...
+  },
+  buymeatokens: {
     // ...
   },
 
@@ -195,6 +203,33 @@ npx sponsorkit --force
 Ko-fi does not send an event when a membership ends. SponsorKit therefore treats
 subscription payments as active for 35 days by default. Configure
 `kofi.subscriptionEffectivity` to change this window.
+
+### BuyMeATokens payment history
+
+BuyMeATokens creators can download their payment history under **Dashboard → Account**.
+Set `SPONSORKIT_BUYMEATOKENS_DATA_FILE` to the local CSV path. No API key or
+browser session is needed. Keep the payment export private and do not commit it to
+a repository; it contains payment references.
+
+```bash
+npx sponsorkit --force
+```
+
+Download an updated export and run `npx sponsorkit --force` whenever the history
+changes. Only named USD payments are imported. Anonymous payments and other
+currencies are skipped. The CSV contains display names but not verified supporter
+IDs, so each payment is kept separate and uses the configured fallback avatar,
+if enabled. Opaque payment logins remain stable across reordered exports, and
+raw payment references are not copied into sponsor output. Identical rows with
+no unique identifier are kept separate but cannot be individually distinguished.
+
+Payments are one-time, not subscriptions. They count toward the sponsorship
+tier for 30 days by default. Set `buymeatokens.tipEffectivity` to another number of
+days (0 to keep them active indefinitely). Run `npx sponsorkit --force` after
+changing this setting or when payment expiration should be reflected in the
+render. Without `--force`, cached sponsorship tiers are reused. The creator's
+export only covers live payments recorded through BuyMeATokens, not payments
+made outside the platform.
 
 ### Renderers
 

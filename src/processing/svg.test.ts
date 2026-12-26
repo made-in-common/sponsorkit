@@ -1,6 +1,7 @@
 import type { SponsorkitRenderOptions } from '../types.ts'
+import { Buffer } from 'node:buffer'
 import { describe, expect, it } from 'vitest'
-import { genSvgImage, SvgComposer } from './svg.ts'
+import { generateBadge, genSvgImage, SvgComposer } from './svg.ts'
 
 function createComposer(width = 800) {
   return new SvgComposer({
@@ -78,5 +79,37 @@ describe('genSvgImage', () => {
     const svg = genSvgImage(0, 0, 40, 0.5, 'SAME', 'webp', 'render-crop-42')
     expect(svg).toContain('<clipPath id="render-crop-42">')
     expect(svg).toContain('clip-path="url(#render-crop-42)"')
+  })
+})
+
+describe('generateBadge', () => {
+  const sponsor = {
+    type: 'User' as const,
+    login: 'payment',
+    name: 'Ada & friends',
+    avatarUrl: '',
+  }
+
+  it('renders the sponsor name without resizing or embedding a missing avatar', async () => {
+    for (const size of [30, 60, 100]) {
+      const preset = { boxWidth: size, boxHeight: size + 20, avatar: { size }, name: {} }
+      const svg = await generateBadge(0, 0, sponsor, preset, 0.5, 'png', 'crop')
+
+      expect(svg).toContain('Ada &amp; friends')
+      expect(svg).not.toContain('<image')
+      expect(svg).not.toContain('<clipPath')
+    }
+  })
+
+  it('preserves the embedded avatar when an avatar buffer is provided', async () => {
+    const preset = { boxWidth: 100, boxHeight: 120, avatar: { size: 100 }, name: {} }
+    const svg = await generateBadge(0, 0, {
+      ...sponsor,
+      avatarBuffer: Buffer.from('ABC'),
+    }, preset, 0.5, 'webp', 'crop')
+
+    expect(svg).toContain('Ada &amp; friends')
+    expect(svg).toContain('href="data:image/webp;base64,QUJD"')
+    expect(svg).toContain('clip-path="url(#crop)"')
   })
 })

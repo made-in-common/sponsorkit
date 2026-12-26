@@ -47,6 +47,9 @@ export function loadEnv(): Partial<SponsorkitConfig> {
       verificationToken: process.env.SPONSORKIT_KOFI_VERIFICATION_TOKEN || process.env.KOFI_VERIFICATION_TOKEN,
       dataFile: process.env.SPONSORKIT_KOFI_DATA_FILE,
     },
+    buymeatokens: {
+      dataFile: process.env.SPONSORKIT_BUYMEATOKENS_DATA_FILE,
+    },
     outputDir: process.env.SPONSORKIT_DIR,
   }
 

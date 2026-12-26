@@ -61,6 +61,11 @@ export async function loadConfig(inlineConfig: SponsorkitConfig = {}): Promise<R
       ...config.kofi,
       ...inlineConfig.kofi,
     },
+    buymeatokens: {
+      ...env.buymeatokens,
+      ...config.buymeatokens,
+      ...inlineConfig.buymeatokens,
+    },
   } as Required<SponsorkitConfig>
 
   if (!['sponsors', 'sponsees'].includes(resolved.mode))

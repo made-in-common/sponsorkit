@@ -75,7 +75,7 @@ export const outputFormats = ['svg', 'png', 'webp', 'json'] as const
 
 export type OutputFormat = typeof outputFormats[number]
 
-export type ProviderName = 'github' | 'patreon' | 'opencollective' | 'afdian' | 'polar' | 'liberapay' | 'kofi'
+export type ProviderName = 'github' | 'patreon' | 'opencollective' | 'afdian' | 'polar' | 'liberapay' | 'kofi' | 'buymeatokens'
 
 export type GitHubAccountType = 'user' | 'organization'
 export type SponsorshipMode = 'sponsors' | 'sponsees'
@@ -241,6 +241,22 @@ export interface ProvidersConfig {
      * @default 35
      */
     subscriptionEffectivity?: number
+  }
+
+  buymeatokens?: {
+    /**
+     * Local payment history CSV downloaded by the creator from BuyMeATokens.
+     *
+     * Will read from `SPONSORKIT_BUYMEATOKENS_DATA_FILE` environment variable if not set.
+     */
+    dataFile?: string
+    /**
+     * Number of days a one-time payment affects the current sponsorship tier.
+     * Set to 0 to keep it active indefinitely.
+     *
+     * @default 30
+     */
+    tipEffectivity?: number
   }
 }
 
