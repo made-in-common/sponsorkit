@@ -1,5 +1,7 @@
+import type { ExchangeRates } from '../exchange-rates.ts'
 import type { Provider, Sponsorship } from '../types.ts'
 import { $fetch } from 'ofetch'
+import { fetchExchangeRates } from '../exchange-rates.ts'
 
 export const LiberapayProvider: Provider = {
   name: 'liberapay',
@@ -21,20 +23,6 @@ interface LiberapayRow {
   donation_currency: string
   weekly_amount: string
   patron_avatar_url: string
-}
-
-interface ExchangeRate {
-  code: string
-  alphaCode: string
-  numericCode: string
-  name: string
-  rate: number
-  date: string
-  inverseRate: number
-}
-
-interface ExchangeRates {
-  [key: string]: ExchangeRate
 }
 
 export async function fetchLiberapaySponsors(login?: string): Promise<Sponsorship[]> {
@@ -59,7 +47,7 @@ export async function fetchLiberapaySponsors(login?: string): Promise<Sponsorshi
 
   // Only fetch exchange rates if we have patrons with non-USD currencies
   const exchangeRates = rows.some(r => r.donation_currency !== 'USD')
-    ? await $fetch<ExchangeRates>('https://www.floatrates.com/daily/usd.json')
+    ? await fetchExchangeRates(new Set(rows.map(r => r.donation_currency)))
     : {}
 
   return rows.map(row => ({

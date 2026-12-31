@@ -1,4 +1,5 @@
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
+import type { ExchangeRates } from '../exchange-rates.ts'
 import type { Provider, SponsorkitConfig, Sponsorship } from '../types.ts'
 import { Buffer } from 'node:buffer'
 import { createHash, timingSafeEqual } from 'node:crypto'
@@ -6,7 +7,7 @@ import { promises as fsp } from 'node:fs'
 import { createServer } from 'node:http'
 import { dirname, resolve } from 'node:path'
 import process from 'node:process'
-import { $fetch } from 'ofetch'
+import { fetchExchangeRates } from '../exchange-rates.ts'
 
 export const DEFAULT_KOFI_DATA_FILE = './sponsorkit/kofi-events.json'
 
@@ -48,12 +49,6 @@ interface KofiEventStore {
   version: 1
   events: StoredKofiEvent[]
 }
-
-interface ExchangeRate {
-  inverseRate: number
-}
-
-type ExchangeRates = Record<string, ExchangeRate>
 
 export interface KofiWebhookServerOptions {
   verificationToken: string
@@ -147,7 +142,7 @@ export async function fetchKofiSponsors(
   const supportedEvents = store.events.filter(event => ['tip', 'donation', 'subscription'].includes(event.type.toLowerCase()))
   const currencies = new Set(supportedEvents.map(event => event.currency))
   const exchangeRates = currencies.size > 1 || !currencies.has('USD')
-    ? await $fetch<ExchangeRates>('https://www.floatrates.com/daily/usd.json', { timeout: 5000 })
+    ? await fetchExchangeRates(currencies)
     : {}
 
   const groups = new Map<string, StoredKofiEvent[]>()
