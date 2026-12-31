@@ -32,6 +32,13 @@ describe('fetchExchangeRates', () => {
     await expect(fetchExchangeRates(['EUR', 'UAH'])).rejects.toThrow('down')
   })
 
+  it.each([0, -1, null, '0.8'])('keeps the original error when the backup rate is %j', async (rate) => {
+    fetchMock.mockRejectedValueOnce(new Error('down'))
+    fetchMock.mockResolvedValueOnce({ rates: { EUR: rate } })
+
+    await expect(fetchExchangeRates(['EUR'])).rejects.toThrow('down')
+  })
+
   it('keeps the original error when both sources fail', async () => {
     fetchMock.mockRejectedValueOnce(new Error('down'))
     fetchMock.mockRejectedValueOnce(new Error('also down'))

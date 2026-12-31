@@ -31,6 +31,8 @@ async function fetchEcbRates(): Promise<ExchangeRates> {
     { timeout: 5000 },
   )
   return Object.fromEntries(
-    Object.entries(rates).map(([code, rate]) => [code.toLowerCase(), { inverseRate: 1 / rate }]),
+    Object.entries(rates)
+      .filter(([, rate]) => Number.isFinite(rate) && rate > 0)
+      .map(([code, rate]) => [code.toLowerCase(), { inverseRate: 1 / rate }]),
   )
 }
